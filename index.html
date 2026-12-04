@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Doctors &amp; Dentists — Link-in-Bio &amp; Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Fraunces"', 'Georgia', 'serif']
+          },
+          colors: {
+            ivory: '#FAF6F4',
+            blush: '#F3E8E4',
+            espresso: '#231919',
+            taupe: '#6E5C5C',
+            rosewood: '#7A2E3A',
+            champagne: '#C89D7C'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F8FA;
+      color: #102432;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .link-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .link-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 76, 92, 0.2);
+    }
+    .link-card:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body id="appBody" class="min-h-screen flex flex-col items-center px-3.5 sm:px-4 py-6 sm:py-10">
+
+  <!-- Main Linktree-Style Column -->
+  <div class="w-full max-w-[540px] flex-1 flex flex-col">
+
+    <!-- Top Bar: Case Pill, Language List Selector (ՀԱՅ / EN / РУС) & Share -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <span id="demoPill" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border">
+        Case Study · Medical &amp; Dental
+      </span>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <label for="langSelect" class="sr-only">Language / Լեզու / Язык</label>
+        <select
+          id="langSelect"
+          aria-label="Select language"
+          class="min-h-[40px] rounded-full bg-white text-[#102432] border border-slate-300/90 px-3 py-1.5 text-xs font-semibold shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-700/40"
+        >
+          <option value="hy">ՀԱՅ</option>
+          <option value="en" selected>EN</option>
+          <option value="ru">РУС</option>
+        </select>
+
+        <button
+          type="button"
+          id="shareProfileBtn"
+          class="inline-flex items-center gap-1.5 min-h-[40px] rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold shadow-2xs border transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+            <polyline points="16 6 12 2 8 6" />
+            <line x1="12" y1="2" x2="12" y2="15" />
+          </svg>
+          <span id="shareBtnLabel">Share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Profession Switcher: Doctors (Medical Clinic) vs Dentists (Dental Studio) -->
+    <div id="professionSwitcher" role="tablist" aria-label="Profession switcher" class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-2xs mb-6">
+      <button
+        type="button"
+        role="tab"
+        id="tabDoctor"
+        aria-selected="true"
+        class="min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <span aria-hidden="true">🩺</span>
+        <span id="tabDoctorLabel">Doctors</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tabDentist"
+        aria-selected="false"
+        class="min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+      >
+        <span aria-hidden="true">🦷</span>
+        <span id="tabDentistLabel">Dentists</span>
+      </button>
+    </div>
+
+    <!-- Profile Header: Inline SVG Avatar, Handle & Bio -->
+    <header class="text-center mb-6">
+      <div id="avatarRing" class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3.5 rounded-full p-1 shadow-md">
+        <div id="practiceAvatarContainer" class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+          <!-- Populated by JS with profession-matched inline SVG -->
+        </div>
+      </div>
+
+      <h1 id="practiceName" class="font-display text-2xl sm:text-3xl font-semibold tracking-tight"></h1>
+      <p id="practiceHandle" class="text-xs sm:text-sm font-semibold mt-0.5"></p>
+      <p id="practiceBio" class="text-sm leading-relaxed max-w-md mx-auto mt-2.5"></p>
+
+      <!-- Social / Quick Contact Icon Row -->
+      <div id="socialRow" class="flex items-center justify-center gap-2.5 mt-4 flex-wrap" aria-label="Quick contact links"></div>
+    </header>
+
+    <!-- Featured Highlight Card: Interactive Booking + Expandable Service Menu & Hours/Location Drawers -->
+    <section id="featuredCard" aria-label="Featured booking and practice details" class="rounded-3xl bg-white border shadow-sm p-4 sm:p-5 mb-4">
+      <div class="flex items-start justify-between gap-3 mb-3.5">
+        <div>
+          <span id="featuredBadge" class="inline-block rounded-md text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 mb-1"></span>
+          <h2 id="featuredTitle" class="font-display text-lg sm:text-xl font-semibold leading-snug"></h2>
+          <p id="featuredSub" class="text-xs mt-0.5"></p>
+        </div>
+        <div id="featuredVisualBadge" class="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"></div>
+      </div>
+
+      <button
+        type="button"
+        id="toggleBookingBtn"
+        aria-expanded="true"
+        aria-controls="bookingPanel"
+        class="flex items-center justify-center w-full min-h-[46px] rounded-2xl text-white text-sm font-semibold px-4 py-2.5 shadow-xs transition-colors cursor-pointer"
+      >
+        <span id="featuredPrimaryBtnText"></span>
+      </button>
+
+      <!-- Interactive Booking Panel (Date, Time Slot, Service, Patient Details & Confirmation Receipt) -->
+      <div id="bookingPanel" class="mt-4 pt-4 border-t border-slate-200/80 space-y-3.5 text-xs">
+        <div>
+          <label id="bookingServiceLabel" for="bookingServiceSelect" class="block font-semibold mb-1"></label>
+          <select id="bookingServiceSelect" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none"></select>
+        </div>
+
+        <div>
+          <span id="bookingDateLabel" class="block font-semibold mb-1.5"></span>
+          <div id="dateSlotsRow" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div>
+          <span id="bookingTimeLabel" class="block font-semibold mb-1.5"></span>
+          <div id="timeSlotsRow" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <form id="bookingForm" class="space-y-2.5 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label id="patientNameLabel" for="patientNameInput" class="block font-semibold mb-1"></label>
+              <input id="patientNameInput" type="text" required class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label id="patientPhoneLabel" for="patientPhoneInput" class="block font-semibold mb-1"></label>
+              <input id="patientPhoneInput" type="tel" required class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <button
+            type="submit"
+            id="confirmBookingBtn"
+            class="w-full min-h-[44px] rounded-xl text-white text-xs sm:text-sm font-semibold px-4 py-2.5 transition-colors cursor-pointer"
+          ></button>
+        </form>
+
+        <div id="bookingConfirmation" class="hidden rounded-2xl border p-3.5 space-y-1"></div>
+      </div>
+
+      <!-- Expandable Drawer Triggers: Service Menu & Hours + Location -->
+      <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+        <button
+          type="button"
+          id="toggleMenuDrawerBtn"
+          aria-expanded="false"
+          aria-controls="serviceMenuDrawer"
+          class="min-h-[44px] rounded-xl border text-xs font-semibold px-3 py-2 flex items-center justify-between gap-1.5 transition-colors cursor-pointer"
+        >
+          <span id="menuDrawerBtnText" class="truncate"></span>
+          <span id="menuDrawerChevron" class="font-bold shrink-0">↓</span>
+        </button>
+
+        <button
+          type="button"
+          id="toggleHoursDrawerBtn"
+          aria-expanded="false"
+          aria-controls="hoursLocationDrawer"
+          class="min-h-[44px] rounded-xl border text-xs font-semibold px-3 py-2 flex items-center justify-between gap-1.5 transition-colors cursor-pointer"
+        >
+          <span id="hoursDrawerBtnText" class="truncate"></span>
+          <span id="hoursDrawerChevron" class="font-bold shrink-0">↓</span>
+        </button>
+      </div>
+
+      <!-- Expandable Drawer 1: Service Menu & Base Prices -->
+      <div id="serviceMenuDrawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="serviceMenuHeading" class="text-xs font-bold uppercase tracking-wider"></h3>
+          <span id="serviceMenuNote" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div id="serviceMenuList" class="divide-y divide-slate-200/70 text-xs"></div>
+      </div>
+
+      <!-- Expandable Drawer 2: Hours & Location -->
+      <div id="hoursLocationDrawer" class="hidden mt-3.5 pt-3.5 border-t border-slate-200/80 space-y-3 text-xs">
+        <div>
+          <h3 id="hoursHeading" class="text-xs font-bold uppercase tracking-wider mb-1.5"></h3>
+          <div id="hoursList" class="space-y-1"></div>
+        </div>
+        <div class="pt-2.5 border-t border-slate-200/70">
+          <h3 id="locationHeading" class="text-xs font-bold uppercase tracking-wider mb-1"></h3>
+          <p id="addressText" class="font-medium"></p>
+          <p id="landmarkText" class="text-slate-500 mt-0.5"></p>
+          <a
+            id="mapsLink"
+            href="#map"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 min-h-[36px] mt-1.5 hover:underline font-semibold"
+          >
+            <span id="mapsLinkText"></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stacked Link Cards with Profession-Matched Inline SVG Visuals -->
+    <section aria-label="Practice links" class="space-y-3 mb-8">
+      <div id="stackedLinksList" class="space-y-3"></div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-auto pt-4 pb-2 text-center text-xs text-slate-500 space-y-1">
+      <p id="footerPrimary" class="font-medium text-slate-800"></p>
+      <p id="footerSecondary" class="text-[11px] text-slate-500"></p>
+    </footer>
+  </div>
+
+  <!-- =========================================================================
+       TRIL springboard DATA BLOCK (HY / EN / РУС × Doctors / Dentists)
+       For GitHub Pages: replace placeholder URLs with your Altegio booking URL,
+       Google Calendar appointment link, or Google Apps Script Web App endpoint.
+       ========================================================================= -->
+  <script>
+    const UI_STRINGS = {
+      hy: {
+        title: 'Բժիշկներ և Ատամնաբույժներ — Հղումների էջ և Գրանցում',
+        demoPill: 'Նմուշ · Բժշկական և Ատամնաբուժական',
+        share: 'Կիսվել',
+        copied: 'Պատճենվեց',
+        doctorTab: 'Բժիշկներ',
+        dentistTab: 'Ատամնաբույժներ',
+        bookBtn: 'Գրանցվել Այցելության',
+        menuBtn: 'Ծառայություններ և Գներ',
+        hoursBtn: 'Աշխատանքային Ժամեր',
+        sampleNote: 'Նմուշային գնացուցակ',
+        serviceLabel: 'Ընտրեք ծառայությունը',
+        dateLabel: 'Ընտրեք օրը',
+        timeLabel: 'Ազատ ժամեր',
+        nameLabel: 'Անուն Ազգանուն',
+        namePlaceholder: 'Արամ Սարգսյան',
+        phoneLabel: 'Հեռախոսահամար',
+        phonePlaceholder: '+374 91 000 000',
+        confirmBtn: 'Հաստատել Գրանցումը',
+        confirmTitle: 'Հայտը ընդունված է (նմուշ)',
+        confirmBody: (name, service, date, time, practice) =>
+          `${name}, ձեր «${service}» այցելությունը ${practice} կլինի ${date} ժամը ${time}-ին։ Կապ կհաստատենք հաստատման համար։`,
+        hoursTitle: 'Ընդունելության Ժամեր',
+        locationTitle: 'Հասցե և Մուտք',
+        openMaps: 'Բացել քարտեզում',
+        footerSecondary: 'Ուսումնական նմուշային էջ · Պայմանական ծառայություններ և տվյալներ'
+      },
+      en: {
+        title: 'Doctors & Dentists — Link-in-Bio & Booking',
+        demoPill: 'Case Study · Medical & Dental',
+        share: 'Share',
+        copied: 'Copied!',
+        doctorTab: 'Doctors',
+        dentistTab: 'Dentists',
+        bookBtn: 'Book an Appointment',
+        menuBtn: 'Services & Fees',
+        hoursBtn: 'Hours & Location',
+        sampleNote: 'Sample base fees',
+        serviceLabel: 'Select service',
+        dateLabel: 'Select date',
+        timeLabel: 'Available slots',
+        nameLabel: 'Full name',
+        namePlaceholder: 'Alex Morgan',
+        phoneLabel: 'Phone number',
+        phonePlaceholder: '+1 555 019 2834',
+        confirmBtn: 'Confirm Appointment Request',
+        confirmTitle: 'Request Recorded (Sample)',
+        confirmBody: (name, service, date, time, practice) =>
+          `${name}, your ${service} request at ${practice} is set for ${date} at ${time}. Confirmation will be sent shortly.`,
+        hoursTitle: 'Clinic Hours',
+        locationTitle: 'Address & Access',
+        openMaps: 'Open in Maps',
+        footerSecondary: 'Illustrative case-study microsite · Sample services & booking flow'
+      },
+      ru: {
+        title: 'Врачи и Стоматологи — Мультиссылка и Запись',
+        demoPill: 'Кейс · Медицина и Стоматология',
+        share: 'Поделиться',
+        copied: 'Скопировано!',
+        doctorTab: 'Врачи',
+        dentistTab: 'Стоматологи',
+        bookBtn: 'Записаться на Приём',
+        menuBtn: 'Услуги и Цены',
+        hoursBtn: 'Часы и Адрес',
+        sampleNote: 'Ориентировочные цены',
+        serviceLabel: 'Выберите услугу',
+        dateLabel: 'Выберите дату',
+        timeLabel: 'Свободное время',
+        nameLabel: 'Имя и фамилия',
+        namePlaceholder: 'Анна Смирнова',
+        phoneLabel: 'Телефон',
+        phonePlaceholder: '+7 999 000 00 00',
+        confirmBtn: 'Подтвердить Запись',
+        confirmTitle: 'Заявка оформлена (пример)',
+        confirmBody: (name, service, date, time, practice) =>
+          `${name}, ваша запись на «${service}» в ${practice} выбрана на ${date} в ${time}. Администратор свяжется для подтверждения.`,
+        hoursTitle: 'Часы Приёма',
+        locationTitle: 'Адрес и Вход',
+        openMaps: 'Открыть на карте',
+        footerSecondary: 'Демонстрационный кейс · Условные услуги и данные'
+      }
+    };
+
+    const PROFESSIONS = {
+      doctor: {
+        theme: {
+          bodyBg: '#F2F7F8',
+          bodyText: '#0E242B',
+          ringBg: 'from-[#0F5C6E] via-[#2A8C9E] to-[#CFE6EB]',
+          avatarBg: 'bg-[#E3F1F4] text-[#0F5C6E]',
+          accentText: 'text-[#0F5C6E]',
+          pillBg: 'bg-[#E3F1F4] border-[#8EC2CE] text-[#0F5C6E]',
+          cardBorder: 'border-[#B6D7DF]',
+          primaryBtn: 'bg-[#0F5C6E] hover:bg-[#0B4654]',
+          drawerBtn: 'bg-[#EBF4F6] hover:bg-[#DCEBEF] border-[#B6D7DF] text-[#0E242B]',
+          activeChip: 'bg-[#0F5C6E] text-white border-[#0F5C6E]',
+          idleChip: 'bg-white text-[#0E242B] border-slate-300 hover:border-[#0F5C6E]',
+          confirmBox: 'bg-[#E6F3F6] border-[#7FB8C6] text-[#0E242B]'
+        },
+        shareUrl: 'https://northstarclinic.example.com',
+        dates: [
+          { id: 'd1', hy: 'Երկ, Դեկ 7', en: 'Mon, Dec 7', ru: 'Пн, 7 дек' },
+          { id: 'd2', hy: 'Երք, Դեկ 8', en: 'Tue, Dec 8', ru: 'Вт, 8 дек' },
+          { id: 'd3', hy: 'Չրք, Դեկ 9', en: 'Wed, Dec 9', ru: 'Ср, 9 дек' },
+          { id: 'd4', hy: 'Հնգ, Դեկ 10', en: 'Thu, Dec 10', ru: 'Чт, 10 дек' }
+        ],
+        times: ['09:30', '11:00', '13:30', '15:00', '16:30', '18:00'],
+        locales: {
+          hy: {
+            name: 'Նորթսթար Ընտանեկան Կլինիկա',
+            handle: '@northstar.clinic · Թերապիա և Կանխարգելում',
+            bio: 'Ընտանեկան բժշկություն, առողջության ստուգումներ և խորհրդատվություն հանգիստ միջավայրում։',
+            featuredBadge: 'Բժշկական Գրանցում',
+            featuredTitle: 'Ընտրեք բժշկական խորհրդատվության ժամը',
+            featuredSub: 'Ամբուլատոր ընդունելություն · Թափանցիկ հիմնական սակագներ',
+            services: [
+              { name: 'Ընդհանուր թերապևտիկ խորհրդատվություն', meta: '30 րոպե', price: '$45' },
+              { name: 'Տարեկան Check-Up և անալիզների վերլուծություն', meta: '45 րոպե', price: '$65' },
+              { name: 'Զարկերակային ճնշման և սրտային գնահատում', meta: '30 րոպե', price: '$50' },
+              { name: 'Կրկնակի այց և արդյունքների քննարկում', meta: '20 րոպե', price: '$30' }
+            ],
+            hours: [
+              { days: 'Երկ – Ուրբ', time: '09:00 – 19:00' },
+              { days: 'Շաբաթ', time: '10:00 – 15:00' },
+              { days: 'Կիրակի', time: 'Փակ է' }
+            ],
+            address: 'Հյուսիսային պողոտա 12, 2-րդ հարկ',
+            landmark: 'Վերելակով մուտք · Հանգիստ սպասասրահ',
+            openMapsText: 'Բացել քարտեզում',
+            links: [
+              { title: 'Առողջության Check-Up փաթեթներ', subtitle: 'Կանխարգելիչ զննում և լաբորատոր ուղեգրեր', badge: 'Հանրաճանաչ', icon: 'pulse' },
+              { title: 'Արյան ճնշում և սրտանոթային խորհրդատվություն', subtitle: 'ԷՍԳ և ռիսկերի գնահատում', badge: '', icon: 'heart' },
+              { title: 'Այցի նախապատրաստման ուղեցույց', subtitle: 'Ինչ վերցնել հետը առաջին խորհրդատվությանը', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Նորթսթար Կլինիկա · @northstar.clinic'
+          },
+          en: {
+            name: 'Northstar Internal & Family Clinic',
+            handle: '@northstar.clinic · Primary & Preventive Care',
+            bio: 'Thoughtful primary care, annual check-ups, and clear lab reviews with unhurried appointments.',
+            featuredBadge: 'Medical Booking',
+            featuredTitle: 'Schedule a Physician Visit',
+            featuredSub: 'Direct slot selection · Clear base consultation rates',
+            services: [
+              { name: 'Primary Care Consultation', meta: '30 min', price: '$45' },
+              { name: 'Annual Wellness Check & Lab Review', meta: '45 min', price: '$65' },
+              { name: 'Blood Pressure & Cardiometabolic Check', meta: '30 min', price: '$50' },
+              { name: 'Follow-Up & Care Plan Review', meta: '20 min', price: '$30' }
+            ],
+            hours: [
+              { days: 'Mon – Fri', time: '09:00 – 19:00' },
+              { days: 'Saturday', time: '10:00 – 15:00' },
+              { days: 'Sunday', time: 'Closed' }
+            ],
+            address: '12 North Avenue, 2nd Floor',
+            landmark: 'Step-free elevator access · Calm waiting lounge',
+            openMapsText: 'Open in Maps',
+            links: [
+              { title: 'Preventive Check-Up & Lab Guidance', subtitle: 'Baseline screening & structured health reviews', badge: 'Popular', icon: 'pulse' },
+              { title: 'Blood Pressure & Metabolic Care', subtitle: 'Routine tracking & lifestyle guidance', badge: '', icon: 'heart' },
+              { title: 'Pre-Visit Checklist & Records', subtitle: 'What to bring to your first appointment', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Northstar Clinic · @northstar.clinic'
+          },
+          ru: {
+            name: 'Клиника Терапии и Семьи «Нордстар»',
+            handle: '@northstar.clinic · Терапия и Профилактика',
+            bio: 'Внимательный приём врача, чек-апы и разбор анализов без спешки.',
+            featuredBadge: 'Запись к Врачу',
+            featuredTitle: 'Выберите удобное время приёма',
+            featuredSub: 'Быстрый выбор слота · Прозрачные базовые цены',
+            services: [
+              { name: 'Первичная консультация терапевта', meta: '30 мин', price: '$45' },
+              { name: 'Ежегодный чек-ап и разбор анализов', meta: '45 мин', price: '$65' },
+              { name: 'Контроль давления и кардио-оценка', meta: '30 мин', price: '$50' },
+              { name: 'Повторный приём по результатам', meta: '20 мин', price: '$30' }
+            ],
+            hours: [
+              { days: 'Пн – Пт', time: '09:00 – 19:00' },
+              { days: 'Суббота', time: '10:00 – 15:00' },
+              { days: 'Воскресенье', time: 'Выходной' }
+            ],
+            address: 'Северный проспект, 12, 2 этаж',
+            landmark: 'Удобный вход и лифт · Тихая зона ожидания',
+            openMapsText: 'Открыть на карте',
+            links: [
+              { title: 'Программы чек-апа и анализов', subtitle: 'Профилактическая диагностика и план здоровья', badge: 'Популярно', icon: 'pulse' },
+              { name: 'Давление и метаболический профиль', subtitle: 'Наблюдение динамики и рекомендации', badge: '', icon: 'heart' },
+              { title: 'Памятка перед приёмом', subtitle: 'Какие выписки и данные взять с собой', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Клиника «Нордстар» · @northstar.clinic'
+          }
+        }
+      },
+      dentist: {
+        theme: {
+          bodyBg: '#FAF7F5',
+          bodyText: '#231919',
+          ringBg: 'from-[#7A2E3A] via-[#C89D7C] to-[#F3E8E4]',
+          avatarBg: 'bg-[#F3E8E4] text-[#7A2E3A]',
+          accentText: 'text-[#7A2E3A]',
+          pillBg: 'bg-[#F3E8E4] border-[#C89D7C] text-[#7A2E3A]',
+          cardBorder: 'border-[#DFC6B8]',
+          primaryBtn: 'bg-[#7A2E3A] hover:bg-[#5E222B]',
+          drawerBtn: 'bg-[#F6ECE8] hover:bg-[#EDE0DA] border-[#DFC6B8] text-[#231919]',
+          activeChip: 'bg-[#7A2E3A] text-white border-[#7A2E3A]',
+          idleChip: 'bg-white text-[#231919] border-stone-300 hover:border-[#7A2E3A]',
+          confirmBox: 'bg-[#F7ECE8] border-[#C89D7C] text-[#231919]'
+        },
+        shareUrl: 'https://atelierwhitedental.example.com',
+        dates: [
+          { id: 'd1', hy: 'Երկ, Դեկ 7', en: 'Mon, Dec 7', ru: 'Пн, 7 дек' },
+          { id: 'd2', hy: 'Երք, Դեկ 8', en: 'Tue, Dec 8', ru: 'Вт, 8 дек' },
+          { id: 'd3', hy: 'Չրք, Դեկ 9', en: 'Wed, Dec 9', ru: 'Ср, 9 дек' },
+          { id: 'd4', hy: 'Հնգ, Դեկ 10', en: 'Thu, Dec 10', ru: 'Чт, 10 дек' }
+        ],
+        times: ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30'],
+        locales: {
+          hy: {
+            name: 'Աթելիե Ուայթ Ատամնաբուժարան',
+            handle: '@atelierwhite.dental · Էսթետիկա և Բուժում',
+            bio: 'Ատամների պրոֆեսիոնալ մաքրում, էսթետիկ վերականգնում և ախտորոշում ժամանակակից բազկաթոռում։',
+            featuredBadge: 'Ատամնաբուժական Գրանցում',
+            featuredTitle: 'Ամրագրեք ժամ բժշկի մոտ',
+            featuredSub: 'Արագ գրանցում · Հստակ բազային գներ',
+            services: [
+              { name: 'Ախտորոշում և պլանի կազմում', meta: '30 րոպե', price: '$35' },
+              { name: 'AirFlow և ուլտրաձայնային մաքրում', meta: '45 րոպե', price: '$70' },
+              { name: 'Էսթետիկ կոմպոզիտային վերականգնում', meta: '60 րոպե', price: '$95' },
+              { name: 'Նրբազգայունության նվազեցման թերապիա', meta: '30 րոպե', price: '$45' }
+            ],
+            hours: [
+              { days: 'Երկ – Ուրբ', time: '09:30 – 20:00' },
+              { days: 'Շաբաթ', time: '10:00 – 17:00' },
+              { days: 'Կիրակի', time: 'Ըստ նախնական պայմանավորվածության' }
+            ],
+            address: 'Հյուսիսային պողոտա 24, 3-րդ հարկ',
+            landmark: 'Հարմարավետ մուտք կենտրոնից',
+            openMapsText: 'Բացել քարտեզում',
+            links: [
+              { title: 'Հիգիենա և AirFlow մաքրում', subtitle: 'Ատամնաքարերի և փառի նուրբ հեռացում', badge: 'Հանրաճանաչ', icon: 'sparkle' },
+              { title: 'Էսթետիկ վերականգնում և ժպիտի պլան', subtitle: 'Բնական երանգ և ճշգրիտ ձևավորում', badge: '', icon: 'tooth' },
+              { title: 'Խնամքի կանոններ այցից հետո', subtitle: 'Ինչպես պահպանել արդյունքը երկար ժամանակ', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Աթելիե Ուայթ · @atelierwhite.dental'
+          },
+          en: {
+            name: 'Atelier White Dental Studio',
+            handle: '@atelierwhite.dental · Restorative & Hygiene',
+            bio: 'Gentle dental exams, hygiene cleanings, and aesthetic restorations in a calm modern studio.',
+            featuredBadge: 'Dental Booking',
+            featuredTitle: 'Book Your Dental Chair',
+            featuredSub: 'Easy time-slot selection · Transparent base pricing',
+            services: [
+              { name: 'Comprehensive Exam & Treatment Plan', meta: '30 min', price: '$35' },
+              { name: 'Ultrasonic & AirFlow Hygiene Cleaning', meta: '45 min', price: '$70' },
+              { name: 'Aesthetic Composite Restoration', meta: '60 min', price: '$95' },
+              { name: 'Enamel Sensitivity Relief Session', meta: '30 min', price: '$45' }
+            ],
+            hours: [
+              { days: 'Mon – Fri', time: '09:30 – 20:00' },
+              { days: 'Saturday', time: '10:00 – 17:00' },
+              { days: 'Sunday', time: 'By Appointment' }
+            ],
+            address: '24 North Avenue, Suite 3B',
+            landmark: 'Central courtyard access · Nearby parking',
+            openMapsText: 'Open in Maps',
+            links: [
+              { title: 'AirFlow & Ultrasonic Hygiene', subtitle: 'Gentle stain & calculus removal for fresh enamel', badge: 'Popular', icon: 'sparkle' },
+              { title: 'Restorative & Smile Aesthetics', subtitle: 'Natural shade matching & conservative care', badge: '', icon: 'tooth' },
+              { title: 'Post-Visit Care & Prep Guide', subtitle: 'Simple tips before and after your appointment', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Atelier White Dental · @atelierwhite.dental'
+          },
+          ru: {
+            name: 'Стоматология «Ателье Уайт»',
+            handle: '@atelierwhite.dental · Гигиена и Эстетика',
+            bio: 'Бережная диагностика, профессиональная гигиена и эстетическая реставрация зубов.',
+            featuredBadge: 'Запись к Стоматологу',
+            featuredTitle: 'Выберите время приёма',
+            featuredSub: 'Удобный выбор слота · Понятные базовые цены',
+            services: [
+              { name: 'Осмотр и план лечения', meta: '30 мин', price: '$35' },
+              { name: 'Профессиональная гигиена AirFlow', meta: '45 мин', price: '$70' },
+              { name: 'Эстетическая реставрация зуба', meta: '60 мин', price: '$95' },
+              { name: 'Снятие чувствительности эмали', meta: '30 мин', price: '$45' }
+            ],
+            hours: [
+              { days: 'Пн – Пт', time: '09:30 – 20:00' },
+              { days: 'Суббота', time: '10:00 – 17:00' },
+              { days: 'Воскресенье', time: 'По записи' }
+            ],
+            address: 'Северный проспект, 24, офис 3B',
+            landmark: 'Вход со стороны центрального проезда',
+            openMapsText: 'Открыть на карте',
+            links: [
+              { title: 'Гигиена AirFlow и ультразвук', subtitle: 'Деликатное очищение и блеск эмали', badge: 'Популярно', icon: 'sparkle' },
+              { title: 'Эстетическая реставрация', subtitle: 'Подбор оттенка и бережное восстановление', badge: '', icon: 'tooth' },
+              { title: 'Памятка до и после визита', subtitle: 'Рекомендации по уходу за улыбкой', badge: '', icon: 'doc' }
+            ],
+            footerPrimary: 'Стоматология «Ателье Уайт» · @atelierwhite.dental'
+          }
+        }
+      }
+    };
+
+    let currentLang = 'en';
+    let currentProfession = 'doctor';
+    let selectedDateId = 'd1';
+    let selectedTime = '09:30';
+
+    function getAvatarSvg(profession) {
+      if (profession === 'doctor') {
+        return '<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9h10v10h10v10H29v10H19V29H9V19h10V9z"/></svg>';
+      }
+      return '<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9c-4.5 0-7 3.8-6.2 9.5.9 6.2 3.8 12.5 5.7 18.5.7 2.2 2.9 3 4.3 1.2L24 31l5.2 6.9c1.4 1.8 3.6 1 4.3-1.2 1.9-6 4.8-12.3 5.7-18.5C40 12.8 37.5 9 33 9c-3.4 0-6.2 1.7-9 1.7S18.4 9 15 9z"/></svg>';
+    }
+
+    function getCardSvg(iconType) {
+      if (iconType === 'pulse') {
+        return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>';
+      }
+      if (iconType === 'heart') {
+        return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      }
+      if (iconType === 'sparkle') {
+        return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>';
+      }
+      if (iconType === 'tooth') {
+        return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5c-2.2 0-3.5 1.9-3.1 4.7.4 3.1 1.9 6.2 2.8 9.2.3 1.1 1.4 1.5 2.1.6L12 15.5l2.7 3.6c.7.9 1.8.5 2.1-.6.9-3 2.4-6.1 2.8-9.2.4-2.8-.9-4.7-3.1-4.7-1.7 0-3.1.8-4.5.8s-2.8-.8-4.5-.8z"/></svg>';
+      }
+      return '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    }
+
+    function renderAll() {
+      const ui = UI_STRINGS[currentLang];
+      const prof = PROFESSIONS[currentProfession];
+      const loc = prof.locales[currentLang];
+      const theme = prof.theme;
+
+      document.documentElement.lang = currentLang;
+      document.getElementById('pageTitle').textContent = ui.title;
+
+      const body = document.getElementById('appBody');
+      body.style.backgroundColor = theme.bodyBg;
+      body.style.color = '';
+      body.className = `min-h-screen flex flex-col items-center px-3.5 sm:px-4 py-6 sm:py-10 ${theme.bodyText}`;
+
+      const pill = document.getElementById('demoPill');
+      pill.textContent = ui.demoPill;
+      pill.className = `inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider border ${theme.pillBg}`;
+
+      const shareBtn = document.getElementById('shareProfileBtn');
+      shareBtn.className = `inline-flex items-center gap-1.5 min-h-[40px] rounded-full bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-semibold shadow-2xs border transition-colors cursor-pointer ${theme.cardBorder} ${theme.accentText}`;
+      document.getElementById('shareBtnLabel').textContent = ui.share;
+
+      const tabDoctor = document.getElementById('tabDoctor');
+      const tabDentist = document.getElementById('tabDentist');
+      document.getElementById('tabDoctorLabel').textContent = ui.doctorTab;
+      document.getElementById('tabDentistLabel').textContent = ui.dentistTab;
+
+      const isDoctor = currentProfession === 'doctor';
+      tabDoctor.setAttribute('aria-selected', String(isDoctor));
+      tabDentist.setAttribute('aria-selected', String(!isDoctor));
+      tabDoctor.className = isDoctor
+        ? `min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-white shadow-xs ${theme.primaryBtn}`
+        : 'min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
+      tabDentist.className = !isDoctor
+        ? `min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-white shadow-xs ${theme.primaryBtn}`
+        : 'min-h-[44px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
+
+      document.getElementById('avatarRing').className = `relative w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3.5 rounded-full p-1 bg-gradient-to-tr ${theme.ringBg} shadow-md`;
+      const avatarBox = document.getElementById('practiceAvatarContainer');
+      avatarBox.className = `w-full h-full rounded-full overflow-hidden flex items-center justify-center ${theme.avatarBg}`;
+      avatarBox.innerHTML = getAvatarSvg(currentProfession);
+
+      document.getElementById('practiceName').textContent = loc.name;
+      const handleEl = document.getElementById('practiceHandle');
+      handleEl.textContent = loc.handle;
+      handleEl.className = `text-xs sm:text-sm font-semibold mt-0.5 ${theme.accentText}`;
+      const bioEl = document.getElementById('practiceBio');
+      bioEl.textContent = loc.bio;
+      bioEl.className = 'text-sm text-slate-600 leading-relaxed max-w-md mx-auto mt-2.5';
+
+      document.getElementById('socialRow').innerHTML = ['Tel', 'WA', 'TG', 'Map']
+        .map(
+          (tag) => `
+          <a
+            href="#bookingPanel"
+            class="min-h-[40px] px-3.5 rounded-full bg-white hover:bg-slate-50 border ${theme.cardBorder} text-xs font-semibold ${theme.accentText} inline-flex items-center justify-center shadow-2xs transition-colors"
+          >
+            ${tag}
+          </a>
+        `
+        )
+        .join('');
+
+      document.getElementById('featuredCard').className = `rounded-3xl bg-white border ${theme.cardBorder} shadow-sm p-4 sm:p-5 mb-4`;
+      const fBadge = document.getElementById('featuredBadge');
+      fBadge.textContent = loc.featuredBadge;
+      fBadge.className = `inline-block rounded-md text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 mb-1 ${theme.pillBg}`;
+      document.getElementById('featuredTitle').textContent = loc.featuredTitle;
+      const fSub = document.getElementById('featuredSub');
+      fSub.textContent = loc.featuredSub;
+      fSub.className = 'text-xs text-slate-600 mt-0.5';
+
+      const fVisual = document.getElementById('featuredVisualBadge');
+      fVisual.className = `w-11 h-11 rounded-2xl border ${theme.cardBorder} ${theme.avatarBg} flex items-center justify-center shrink-0`;
+      fVisual.innerHTML = getAvatarSvg(currentProfession).replace('w-12 h-12', 'w-5 h-5');
+
+      const toggleBookingBtn = document.getElementById('toggleBookingBtn');
+      toggleBookingBtn.className = `flex items-center justify-center w-full min-h-[46px] rounded-2xl text-white text-sm font-semibold px-4 py-2.5 shadow-xs transition-colors cursor-pointer ${theme.primaryBtn}`;
+      document.getElementById('featuredPrimaryBtnText').textContent = ui.bookBtn;
+
+      document.getElementById('bookingServiceLabel').textContent = ui.serviceLabel;
+      const serviceSelect = document.getElementById('bookingServiceSelect');
+      const prevServiceIdx = serviceSelect.selectedIndex >= 0 ? serviceSelect.selectedIndex : 0;
+      serviceSelect.innerHTML = loc.services
+        .map((s, i) => `<option value="${i}">${s.name} · ${s.price} (${s.meta})</option>`)
+        .join('');
+      serviceSelect.selectedIndex = Math.min(prevServiceIdx, loc.services.length - 1);
+
+      document.getElementById('bookingDateLabel').textContent = ui.dateLabel;
+      document.getElementById('dateSlotsRow').innerHTML = prof.dates
+        .map((d) => {
+          const active = d.id === selectedDateId;
+          return `<button type="button" data-date-id="${d.id}" class="date-slot-btn min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${active ? theme.activeChip : theme.idleChip}">${d[currentLang]}</button>`;
+        })
+        .join('');
+
+      document.getElementById('bookingTimeLabel').textContent = ui.timeLabel;
+      document.getElementById('timeSlotsRow').innerHTML = prof.times
+        .map((t) => {
+          const active = t === selectedTime;
+          return `<button type="button" data-time="${t}" class="time-slot-btn min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${active ? theme.activeChip : theme.idleChip}">${t}</button>`;
+        })
+        .join('');
+
+      document.getElementById('patientNameLabel').textContent = ui.nameLabel;
+      document.getElementById('patientNameInput').placeholder = ui.namePlaceholder;
+      document.getElementById('patientPhoneLabel').textContent = ui.phoneLabel;
+      document.getElementById('patientPhoneInput').placeholder = ui.phonePlaceholder;
+
+      const confirmBtn = document.getElementById('confirmBookingBtn');
+      confirmBtn.textContent = ui.confirmBtn;
+      confirmBtn.className = `w-full min-h-[44px] rounded-xl text-white text-xs sm:text-sm font-semibold px-4 py-2.5 transition-colors cursor-pointer ${theme.primaryBtn}`;
+
+      document.querySelectorAll('.date-slot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDateId = btn.dataset.dateId;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.time-slot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTime = btn.dataset.time;
+          renderAll();
+        });
+      });
+
+      const menuBtn = document.getElementById('toggleMenuDrawerBtn');
+      const hoursBtn = document.getElementById('toggleHoursDrawerBtn');
+      menuBtn.className = `min-h-[44px] rounded-xl border text-xs font-semibold px-3 py-2 flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${theme.drawerBtn}`;
+      hoursBtn.className = `min-h-[44px] rounded-xl border text-xs font-semibold px-3 py-2 flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${theme.drawerBtn}`;
+      document.getElementById('menuDrawerBtnText').textContent = ui.menuBtn;
+      document.getElementById('hoursDrawerBtnText').textContent = ui.hoursBtn;
+      document.getElementById('menuDrawerChevron').className = `font-bold shrink-0 ${theme.accentText}`;
+      document.getElementById('hoursDrawerChevron').className = `font-bold shrink-0 ${theme.accentText}`;
+
+      const menuHead = document.getElementById('serviceMenuHeading');
+      menuHead.textContent = ui.menuBtn;
+      menuHead.className = `text-xs font-bold uppercase tracking-wider ${theme.accentText}`;
+      document.getElementById('serviceMenuNote').textContent = ui.sampleNote;
+      document.getElementById('serviceMenuList').innerHTML = loc.services
+        .map(
+          (srv) => `
+          <div class="py-2 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-900 truncate">${srv.name}</p>
+              <span class="text-[11px] text-slate-500">${srv.meta}</span>
+            </div>
+            <span class="font-bold shrink-0 ${theme.accentText}">${srv.price}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      const hoursHead = document.getElementById('hoursHeading');
+      hoursHead.textContent = ui.hoursTitle;
+      hoursHead.className = `text-xs font-bold uppercase tracking-wider mb-1.5 ${theme.accentText}`;
+      document.getElementById('hoursList').innerHTML = loc.hours
+        .map(
+          (h) => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-600">${h.days}</span>
+            <span class="font-semibold text-slate-900">${h.time}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      const locHead = document.getElementById('locationHeading');
+      locHead.textContent = ui.locationTitle;
+      locHead.className = `text-xs font-bold uppercase tracking-wider mb-1 ${theme.accentText}`;
+      document.getElementById('addressText').textContent = loc.address;
+      document.getElementById('landmarkText').textContent = loc.landmark;
+      const mapLink = document.getElementById('mapsLink');
+      mapLink.className = `inline-flex items-center gap-1 min-h-[36px] mt-1.5 hover:underline font-semibold ${theme.accentText}`;
+      document.getElementById('mapsLinkText').textContent = loc.openMapsText;
+
+      document.getElementById('stackedLinksList').innerHTML = loc.links
+        .map(
+          (lnk) => `
+          <button
+            type="button"
+            class="link-card group flex items-center gap-3.5 w-full min-h-[64px] rounded-2xl bg-white border ${theme.cardBorder} p-2.5 sm:p-3 text-left shadow-2xs cursor-pointer"
+          >
+            <div class="w-12 h-12 rounded-xl ${theme.avatarBg} flex items-center justify-center shrink-0 border ${theme.cardBorder}">
+              ${getCardSvg(lnk.icon)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold text-slate-900 group-hover:${theme.accentText.replace('text-', '')} transition-colors">
+                  ${lnk.title}
+                </span>
+                ${
+                  lnk.badge
+                    ? `<span class="shrink-0 rounded-full text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${theme.pillBg}">${lnk.badge}</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-0.5">${lnk.subtitle}</p>
+            </div>
+            <span class="text-slate-400 group-hover:translate-x-0.5 transition-all pr-1 text-base font-bold shrink-0" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        `
+        )
+        .join('');
+
+      document.querySelectorAll('#stackedLinksList .link-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const panel = document.getElementById('bookingPanel');
+          panel.classList.remove('hidden');
+          document.getElementById('toggleBookingBtn').setAttribute('aria-expanded', 'true');
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      document.getElementById('footerPrimary').textContent = loc.footerPrimary;
+      document.getElementById('footerSecondary').textContent = ui.footerSecondary;
+    }
+
+    function setupDrawer(btnId, drawerId, chevronId) {
+      const btn = document.getElementById(btnId);
+      const drawer = document.getElementById(drawerId);
+      const chevron = document.getElementById(chevronId);
+
+      btn.addEventListener('click', () => {
+        const isOpen = !drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', isOpen);
+        btn.setAttribute('aria-expanded', String(!isOpen));
+        if (chevron) chevron.textContent = !isOpen ? '↑' : '↓';
+      });
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = text;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      currentLang = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('tabDoctor').addEventListener('click', () => {
+      currentProfession = 'doctor';
+      selectedDateId = PROFESSIONS.doctor.dates[0].id;
+      selectedTime = PROFESSIONS.doctor.times[0];
+      document.getElementById('bookingConfirmation').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('tabDentist').addEventListener('click', () => {
+      currentProfession = 'dentist';
+      selectedDateId = PROFESSIONS.dentist.dates[0].id;
+      selectedTime = PROFESSIONS.dentist.times[0];
+      document.getElementById('bookingConfirmation').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ui = UI_STRINGS[currentLang];
+      const prof = PROFESSIONS[currentProfession];
+      const loc = prof.locales[currentLang];
+      const srvIdx = Number(document.getElementById('bookingServiceSelect').value || 0);
+      const srv = loc.services[srvIdx] || loc.services[0];
+      const dateObj = prof.dates.find((d) => d.id === selectedDateId) || prof.dates[0];
+      const nameVal = document.getElementById('patientNameInput').value.trim();
+
+      const box = document.getElementById('bookingConfirmation');
+      box.className = `rounded-2xl border p-3.5 space-y-1 ${prof.theme.confirmBox}`;
+      box.innerHTML = `
+        <p class="font-bold text-xs">${ui.confirmTitle}</p>
+        <p class="text-xs leading-relaxed">${ui.confirmBody(nameVal, srv.name, dateObj[currentLang], selectedTime, loc.name)}</p>
+      `;
+      box.classList.remove('hidden');
+    });
+
+    document.getElementById('shareProfileBtn').addEventListener('click', async () => {
+      const ui = UI_STRINGS[currentLang];
+      const labelEl = document.getElementById('shareBtnLabel');
+      const urlToShare = PROFESSIONS[currentProfession].shareUrl || window.location.href;
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(urlToShare);
+          copied = true;
+        } catch (err) {
+          copied = copyTextFallback(urlToShare);
+        }
+      } else {
+        copied = copyTextFallback(urlToShare);
+      }
+
+      labelEl.textContent = copied ? ui.copied : urlToShare.replace(/^https?:\/\//, '');
+      setTimeout(() => {
+        labelEl.textContent = UI_STRINGS[currentLang].share;
+      }, 1800);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setupDrawer('toggleBookingBtn', 'bookingPanel', null);
+      setupDrawer('toggleMenuDrawerBtn', 'serviceMenuDrawer', 'menuDrawerChevron');
+      setupDrawer('toggleHoursDrawerBtn', 'hoursLocationDrawer', 'hoursDrawerChevron');
+    });
+  </script>
+</body>
+</html>
